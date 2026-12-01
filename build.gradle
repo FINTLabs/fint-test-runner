@@ -1,54 +1,54 @@
 plugins {
-    id 'org.springframework.boot' version '2.7.5'
-    id 'io.spring.dependency-management' version '1.1.0'
-    id 'java'
-    id 'groovy'
+    id 'org.jetbrains.kotlin.jvm' version '1.9.25'
+    id 'org.jetbrains.kotlin.plugin.spring' version '1.9.25'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+    id 'com.github.ben-manes.versions' version '0.48.0'
+    id 'se.patrikerdes.use-latest-versions' version '0.2.18'
 }
 
 group = 'no.fintlabs'
 version = '0.0.1-SNAPSHOT'
-sourceCompatibility = '17'
 
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
+repositories {
+    mavenLocal()
+    maven {
+        url("https://repo.fintlabs.no/releases")
+    }
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'com.fasterxml.jackson.module:jackson-module-kotlin'
+    implementation 'org.jetbrains.kotlin:kotlin-reflect'
+    implementation 'no.fint:fint-event-model:3.0.2'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-reactor:1.9.0'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
+    testImplementation 'io.projectreactor:reactor-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Only the Spring Boot jar. The Dockerfile and CI copy fint-test-runner*.jar to one file.
 jar {
     enabled = false
 }
 
-repositories {
-    mavenCentral()
-    repositories {
-        maven {
-            url "https://repo.fintlabs.no/releases"
-        }
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.addAll '-Xjsr305=strict'
     }
-    mavenLocal()
 }
 
-dependencies {
-    implementation 'no.fintlabs:fint-oauth-token-service:1.7.0-rc-1'
-    implementation 'no.fint:fint-event-model:3.0.1'
-    implementation 'no.fintlabs:fint-portal-api:3.19.0'
-
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-security'
-    implementation 'io.swagger:swagger-annotations:1.6.8'
-    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
-
-    testImplementation 'no.fint:fint-test-utils:0.0.6'
-    testImplementation 'cglib:cglib-nodep:3.3.0'
-    testImplementation 'org.spockframework:spock-spring'
-    testImplementation 'org.spockframework:spock-core'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-}
-
-test {
+tasks.named('test') {
     useJUnitPlatform()
 }
